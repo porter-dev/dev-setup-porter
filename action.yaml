@@ -1,57 +1,51 @@
-name: 'Porter CLI Installer'
-description: 'Install the Porter CLI from a private repository release'
+name: Setup Porter (dev build)
+description: Installs a Porter CLI dev build from porter-dev/dev-releases.
+
 inputs:
   token:
-    description: 'GitHub Personal Access Token with access to the private repository'
+    description: Token that can read porter-dev/dev-releases.
     required: true
   version:
-    description: 'Tag of the Porter CLI release to install (can be any valid tag format)'
-    required: false
-    default: 'latest'
-
-branding:
-  color: 'blue'
-  icon: 'download'
+    description: Dev release tag to install, e.g. v0.0.0-dev.2612031200-abc1234.
+    required: true
 
 runs:
-  using: 'composite'
+  using: composite
   steps:
-    - name: Download Porter CLI from private release
+    - name: Install Porter dev build
       shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        VERSION: ${{ inputs.version }}
       run: |
-        echo "Downloading Porter CLI ${{ inputs.version }} from porter-dev/code"
-        
-        # Create a temporary directory for download
-        TEMP_DIR=$(mktemp -d)
-        
-        # First get the release information by tag
-        RELEASE_INFO=$(curl -sL -H "Authorization: token ${{ inputs.token }}" \
-          "https://api.github.com/repos/porter-dev/code/releases/tags/${{ inputs.version }}")
-        
-        # Get the asset ID for the porter binary
-        ASSET_ID=$(echo "$RELEASE_INFO" | jq -r '.assets[] | select(.name == "porter") | .id')
-        
-        if [ -z "$ASSET_ID" ] || [ "$ASSET_ID" = "null" ]; then
-          echo "Error: Could not find porter binary in release with tag ${{ inputs.version }}"
+        set -euo pipefail
+
+        if [ -z "${VERSION}" ]; then
+          echo "::error::dev-setup-porter: 'version' is required (a porter-dev/dev-releases tag, e.g. v0.0.0-dev.2612031200-abc1234)" >&2
           exit 1
         fi
-        
-        # Download the binary directly using the asset ID
-        curl -sL \
-          -H "Authorization: token ${{ inputs.token }}" \
-          -H "Accept: application/octet-stream" \
-          --output "$TEMP_DIR/porter" \
-          "https://api.github.com/repos/porter-dev/code/releases/assets/$ASSET_ID"
-        
-        # Make the binary executable
-        chmod +x "$TEMP_DIR/porter"
-        
-        # Make Porter CLI available in PATH
-        mkdir -p $GITHUB_WORKSPACE/bin
-        mv "$TEMP_DIR/porter" $GITHUB_WORKSPACE/bin/
-        echo "$GITHUB_WORKSPACE/bin" >> $GITHUB_PATH
-        
-        # Clean up
-        rm -rf "$TEMP_DIR"
-        
-        echo "Porter CLI installed successfully"
+        if [ -z "${GH_TOKEN}" ]; then
+          echo "::error::dev-setup-porter: 'token' is required (read access to porter-dev/dev-releases)" >&2
+          exit 1
+        fi
+
+        case "${RUNNER_ARCH}" in
+          X64) arch=amd64 ;;
+          ARM64) arch=arm64 ;;
+          *) echo "::error::dev-setup-porter: unsupported runner architecture ${RUNNER_ARCH}" >&2; exit 1 ;;
+        esac
+
+        asset="porter_${VERSION#v}_linux_${arch}"
+        dir="${RUNNER_TOOL_CACHE}/porter-dev/${VERSION}/${arch}"
+        mkdir -p "${dir}"
+
+        echo "Downloading ${asset} from porter-dev/dev-releases@${VERSION}"
+        if ! gh release download "${VERSION}" --repo porter-dev/dev-releases \
+          --pattern "${asset}" --output "${dir}/porter" --clobber; then
+          echo "::error::dev-setup-porter: could not download ${asset} from release ${VERSION} in porter-dev/dev-releases. Check the tag exists, has that asset, and the token can read the repo." >&2
+          exit 1
+        fi
+
+        chmod +x "${dir}/porter"
+        echo "${dir}" >> "${GITHUB_PATH}"
+        "${dir}/porter" version
