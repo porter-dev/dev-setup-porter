@@ -2,7 +2,7 @@
 
 Installs a Porter CLI **dev build** from [`porter-dev/dev-releases`](https://github.com/porter-dev/dev-releases) and puts `porter` on `PATH`. For the released CLI, use [`porter-dev/setup-porter`](https://github.com/porter-dev/setup-porter) instead.
 
-Dev builds are published with `task release-porter-cli-dev` in `porter-dev/code`. Only Linux runners (`X64`, `ARM64`) are supported.
+Dev builds are published with `task release-porter-cli-dev` in `porter-dev/code`. Only Linux runners (`X64`, `ARM64`) are supported, and the [GitHub CLI](https://cli.github.com/) (`gh`) must be on `PATH`. GitHub-hosted runners include it; if the job runs in a `container:` or on a self-hosted runner, make sure the image has `gh`.
 
 ## Usage
 

@@ -29,6 +29,11 @@ runs:
           exit 1
         fi
 
+        if ! command -v gh >/dev/null 2>&1; then
+          echo "::error::dev-setup-porter: the GitHub CLI (gh) is required but was not found on PATH. GitHub-hosted runners include it; job containers and self-hosted runners may not. Install gh in the image or run this step outside 'container:'." >&2
+          exit 1
+        fi
+
         case "${RUNNER_ARCH}" in
           X64) arch=amd64 ;;
           ARM64) arch=arm64 ;;
