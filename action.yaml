@@ -40,7 +40,7 @@ runs:
           *) echo "::error::dev-setup-porter: unsupported runner architecture ${RUNNER_ARCH}" >&2; exit 1 ;;
         esac
 
-        asset="porter_linux_${arch}"
+        asset="porter_${VERSION#v}_linux_${arch}"
         dir="${RUNNER_TOOL_CACHE}/porter-dev/${VERSION}/${arch}"
         mkdir -p "${dir}"
 

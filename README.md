@@ -29,4 +29,4 @@ This repo is public so workflows outside the `porter-dev` org can use it. The ac
 
 ## Upgrading from v0.1.0
 
-`v1.0.0` is a breaking change: it downloads from `porter-dev/dev-releases` (not `porter-dev/code`), uses `porter_linux_<arch>` asset names, and requires `version`.
+`v1.0.0` is a breaking change: it downloads from `porter-dev/dev-releases` (not `porter-dev/code`), uses `porter_<version>_linux_<arch>` asset names, and requires `version`.
