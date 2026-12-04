@@ -10,7 +10,7 @@ Dev builds are published with `task release-porter-cli-dev` in `porter-dev/code`
 - name: Setup porter
   uses: porter-dev/dev-setup-porter@v1.0.0
   with:
-    version: v0.0.0-dev.2612031200-abc1234
+    version: octocat-abc1234
     token: ${{ secrets.PORTER_DEV_RELEASES_TOKEN }}
 ```
 
