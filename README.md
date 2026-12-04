@@ -10,7 +10,7 @@ Dev builds are published with `task release-porter-cli-dev` in `porter-dev/code`
 - name: Setup porter
   uses: porter-dev/dev-setup-porter@v1.0.0
   with:
-    version: v0.0.0-dev.2612031200-abc1234
+    version: octocat-abc1234
     token: ${{ secrets.PORTER_DEV_RELEASES_TOKEN }}
 ```
 
@@ -29,4 +29,4 @@ This repo is public so workflows outside the `porter-dev` org can use it. The ac
 
 ## Upgrading from v0.1.0
 
-`v1.0.0` is a breaking change: it downloads from `porter-dev/dev-releases` (not `porter-dev/code`), uses `porter_<version>_linux_<arch>` asset names, and requires `version`.
+`v1.0.0` is a breaking change: it downloads from `porter-dev/dev-releases` (not `porter-dev/code`), uses `porter_linux_<arch>` asset names, and requires `version`.

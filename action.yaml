@@ -6,7 +6,7 @@ inputs:
     description: Token that can read porter-dev/dev-releases.
     required: true
   version:
-    description: Dev release tag to install, e.g. v0.0.0-dev.2612031200-abc1234.
+    description: Dev release tag to install, e.g. octocat-abc1234.
     required: true
 
 runs:
@@ -21,7 +21,7 @@ runs:
         set -euo pipefail
 
         if [ -z "${VERSION}" ]; then
-          echo "::error::dev-setup-porter: 'version' is required (a porter-dev/dev-releases tag, e.g. v0.0.0-dev.2612031200-abc1234)" >&2
+          echo "::error::dev-setup-porter: 'version' is required (a porter-dev/dev-releases tag, e.g. octocat-abc1234)" >&2
           exit 1
         fi
         if [ -z "${GH_TOKEN}" ]; then
@@ -40,7 +40,7 @@ runs:
           *) echo "::error::dev-setup-porter: unsupported runner architecture ${RUNNER_ARCH}" >&2; exit 1 ;;
         esac
 
-        asset="porter_${VERSION#v}_linux_${arch}"
+        asset="porter_linux_${arch}"
         dir="${RUNNER_TOOL_CACHE}/porter-dev/${VERSION}/${arch}"
         mkdir -p "${dir}"
 
