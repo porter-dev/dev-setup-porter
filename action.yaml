@@ -1,5 +1,5 @@
 name: Setup Porter (dev build)
-description: Installs a Porter CLI dev build from porter-dev/dev-releases.
+description: Installs a Porter CLI dev build and its Docker credential helper from porter-dev/dev-releases.
 
 inputs:
   token:
@@ -40,17 +40,20 @@ runs:
           *) echo "::error::dev-setup-porter: unsupported runner architecture ${RUNNER_ARCH}" >&2; exit 1 ;;
         esac
 
-        asset="porter_${VERSION#v}_linux_${arch}"
         dir="${RUNNER_TOOL_CACHE}/porter-dev/${VERSION}/${arch}"
         mkdir -p "${dir}"
 
-        echo "Downloading ${asset} from porter-dev/dev-releases@${VERSION}"
-        if ! gh release download "${VERSION}" --repo porter-dev/dev-releases \
-          --pattern "${asset}" --output "${dir}/porter" --clobber; then
-          echo "::error::dev-setup-porter: could not download ${asset} from release ${VERSION} in porter-dev/dev-releases. Check the tag exists, has that asset, and the token can read the repo." >&2
-          exit 1
-        fi
+        for binary in porter docker-credential-porter; do
+          asset="${binary}_${VERSION#v}_linux_${arch}"
+          echo "Downloading ${asset} from porter-dev/dev-releases@${VERSION}"
+          if ! gh release download "${VERSION}" --repo porter-dev/dev-releases \
+            --pattern "${asset}" --output "${dir}/${binary}" --clobber; then
+            echo "::error::dev-setup-porter: could not download ${asset} from release ${VERSION} in porter-dev/dev-releases. Check the tag exists, has that asset, and the token can read the repo. If the release has no docker-credential-porter asset, publish it again with 'task release-porter-cli-dev'." >&2
+            exit 1
+          fi
+          chmod +x "${dir}/${binary}"
+        done
 
-        chmod +x "${dir}/porter"
         echo "${dir}" >> "${GITHUB_PATH}"
         "${dir}/porter" version
+        "${dir}/docker-credential-porter" --version
